@@ -321,12 +321,12 @@ startup or at runtime:
 GROUT_MAX_ROUTES=1048576      # startup default
 ```
 
-```sh
-grcli interface set vrf main rib4-routes 1048576
-grcli route config show vrf main
-# VRF   FAMILY            ROUTES              TBL8
-# main  ipv4    4/1048576 (0.0%)     0/2112 (0.0%)
-# main  ipv6      2/65536 (0.0%)  10/262144 (0.0%)
+```console
+$ grcli interface set vrf main rib4-routes 1048576
+$ grcli route config show vrf main
+VRF   FAMILY            ROUTES              TBL8
+main  ipv4    4/1048576 (0.0%)     0/2112 (0.0%)
+main  ipv6      2/65536 (0.0%)  10/262144 (0.0%)
 ```
 
 `grcli route config show` reports two IPv4 limits, and either can fill up:
@@ -364,18 +364,18 @@ So the CPUs grout may use are set by the launch affinity (systemd
 `CPUAffinity=`, `taskset`, or cgroup), not by an EAL `-l` flag. You can also
 set the split explicitly at runtime:
 
-```sh
-grcli affinity cpus set control 0,20,1,21 datapath 10,30,12,32,14,34,16,36
-grcli affinity qmap show          # which rxq runs on which CPU
-# CPU_ID  IFACE  RXQ_ID  ENABLED
-#     10  p0          0  true
-#     12  p0          1  true
-#     14  p0          2  true
-#     16  p0          3  true
-#     30  p1          0  true
-#     32  p1          1  true
-#     34  p1          2  true
-#     36  p1          3  true
+```console
+$ grcli affinity cpus set control 0,20,1,21 datapath 10,30,12,32,14,34,16,36
+$ grcli affinity qmap show          # which rxq runs on which CPU
+CPU_ID  IFACE  RXQ_ID  ENABLED
+    10  p0          0  true
+    12  p0          1  true
+    14  p0          2  true
+    16  p0          3  true
+    30  p1          0  true
+    32  p1          1  true
+    34  p1          2  true
+    36  p1          3  true
 ```
 
 To pin a specific receive queue to a specific worker CPU:
@@ -613,13 +613,13 @@ them, so the hardware drops packets before grout ever sees them. These do not
 appear in `stats show` (software) - they show up as `RX_DROPS` on the interface
 and as `*miss*` counters in the hardware xstats:
 
-```sh
-~$ grcli interface rates    # look at non-zero RX_DROPS/S
+```console
+$ grcli interface rates    # look at non-zero RX_DROPS/S
 INTERFACE  RX_PACKETS/S  RX_BYTES/S  RX_DROPS/S  TX_PACKETS/S  TX_BYTES/S  TX_ERRORS/S
 main                  0           0           0             0           0            0
 p0             31475008  1888500480     5741713      31501312  1890078720            0
 p1             31501312  1890078720     5715462      31475008  1888500480            0
-~$ grcli stats show hardware pattern '*miss*'
+$ grcli stats show hardware pattern '*miss*'
 p0.rx_missed_errors: 531937234
 p1.rx_missed_errors: 529713662
 ```
